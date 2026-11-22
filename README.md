@@ -49,9 +49,9 @@ npm run build
 ### Tự kiểm thử end-to-end với Firebase Emulator
 
 ```bash
-printf 'VITE_FIREBASE_EMULATOR=1\nVITE_FIREBASE_PROJECT_ID=demo-vhp-chat\n' > .env.development.local
+printf 'VITE_FIREBASE_EMULATOR=1\nVITE_FIREBASE_PROJECT_ID=demo-vhp-chat\n' > .env.emulator.local
 npx firebase-tools emulators:start --project demo-vhp-chat --only auth,firestore   # cần Java 21
-npm run dev
+npx vite --mode emulator
 node e2e/selftest.mjs   # Chrome headless 390px, camera/mic giả lập; ảnh chụp trong e2e-shots/
 ```
 
