@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml'],
       manifest: {
         name: 'VHP Chat — Nhắn tin & Họp nhóm',
@@ -27,9 +28,20 @@ export default defineConfig({
         ],
       },
       workbox: {
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/__/, /\/sitemap\.xml$/, /\/robots\.txt$/],
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        // HTML is fetched network-first so a new deploy (e.g. new env config) is never hidden behind a stale cache;
+        // the cached copy is only used offline.
+        navigateFallback: null,
+        globPatterns: ['**/*.{js,css,svg,png,ico,webmanifest}'],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'vhp-pages', networkTimeoutSeconds: 4, expiration: { maxEntries: 5 } },
+          },
+        ],
       },
     }),
   ],

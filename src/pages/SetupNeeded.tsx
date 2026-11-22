@@ -1,7 +1,26 @@
+import { useEffect } from 'react'
 import Footer from '../components/Footer'
 import { missingConfigKeys } from '../lib/firebase'
 
+const HEAL_KEY = 'vhp-setup-heal'
+
+/** A stale service-worker cache can show this screen after config was added; drop it and reload once. */
+async function healStaleCache(): Promise<boolean> {
+  if (!('serviceWorker' in navigator) || sessionStorage.getItem(HEAL_KEY)) return false
+  const regs = await navigator.serviceWorker.getRegistrations()
+  const keys = 'caches' in window ? await caches.keys() : []
+  if (regs.length === 0 && keys.length === 0) return false
+  sessionStorage.setItem(HEAL_KEY, '1')
+  await Promise.all([...regs.map((r) => r.unregister()), ...keys.map((k) => caches.delete(k))])
+  return true
+}
+
 export default function SetupNeeded() {
+  useEffect(() => {
+    if (import.meta.env.DEV) return
+    void healStaleCache().then((healed) => healed && window.location.reload())
+  }, [])
+
   return (
     <div className="flex min-h-full flex-col bg-side text-white">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 px-5 py-10">
